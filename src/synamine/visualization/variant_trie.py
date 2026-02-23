@@ -293,8 +293,17 @@ def render_variant_trie(
     width = num_leaves * _MIN_LEAF_GAP
 
     _layout_tree(
-        trie.root, 0, 0, width, 0,
-        positions, edges, labels, colors, root_count, node_counts,
+        trie.root,
+        0,
+        0,
+        width,
+        0,
+        positions,
+        edges,
+        labels,
+        colors,
+        root_count,
+        node_counts,
     )
 
     node_fs, edge_fs = _adaptive_font_sizes(num_leaves)
@@ -307,8 +316,15 @@ def render_variant_trie(
     max_box_data_width = _MIN_LEAF_GAP * 0.9 if label_strategy == "truncate" else None
 
     box_sizes = _compute_box_sizes(
-        labels, node_fs, fig, data_per_inch_x, data_per_inch_y,
-        label_strategy, root_count, node_counts, max_box_data_width,
+        labels,
+        node_fs,
+        fig,
+        data_per_inch_x,
+        data_per_inch_y,
+        label_strategy,
+        root_count,
+        node_counts,
+        max_box_data_width,
     )
 
     # -- Second pass: widen layout if boxes exceed gap -----------------------
@@ -324,15 +340,31 @@ def render_variant_trie(
         width = num_leaves * effective_gap
 
         _layout_tree(
-            trie.root, 0, 0, width, 0,
-            positions, edges, labels, colors, root_count, node_counts,
+            trie.root,
+            0,
+            0,
+            width,
+            0,
+            positions,
+            edges,
+            labels,
+            colors,
+            root_count,
+            node_counts,
         )
 
         # Recompute box sizes with updated data scale
         data_per_inch_x = width / fig_w
         box_sizes = _compute_box_sizes(
-            labels, node_fs, fig, data_per_inch_x, data_per_inch_y,
-            label_strategy, root_count, node_counts, max_box_data_width,
+            labels,
+            node_fs,
+            fig,
+            data_per_inch_x,
+            data_per_inch_y,
+            label_strategy,
+            root_count,
+            node_counts,
+            max_box_data_width,
         )
 
     # -- y_step: ensure vertical space for boxes -----------------------------
@@ -347,8 +379,17 @@ def render_variant_trie(
         colors.clear()
         node_counts.clear()
         _layout_tree(
-            trie.root, 0, 0, width, 0,
-            positions, edges, labels, colors, root_count, node_counts,
+            trie.root,
+            0,
+            0,
+            width,
+            0,
+            positions,
+            edges,
+            labels,
+            colors,
+            root_count,
+            node_counts,
             y_step=y_step_used,
         )
         # Box sizes stay the same (only positions changed)
@@ -373,8 +414,12 @@ def render_variant_trie(
         end_y = cy + c_h / 2
 
         ax.plot(
-            [px, cx], [start_y, end_y],
-            color="steelblue", linewidth=lw, alpha=0.7, solid_capstyle="round",
+            [px, cx],
+            [start_y, end_y],
+            color="steelblue",
+            linewidth=lw,
+            alpha=0.7,
+            solid_capstyle="round",
         )
         mid_x = (px + cx) / 2
         mid_y = (start_y + end_y) / 2
@@ -410,7 +455,8 @@ def render_variant_trie(
         ax.add_patch(rect)
 
         ax.text(
-            x, y,
+            x,
+            y,
             display_label,
             ha="center",
             va="center",

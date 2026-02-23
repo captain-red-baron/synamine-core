@@ -12,7 +12,7 @@ import synamine
 
 # ── Paths ────────────────────────────────────────────────────────────────────
 HERE = Path(__file__).parent
-DATA_PATH = HERE / "data" / "sepsis_cases.xes"
+DATA_PATH = HERE.parent / "data" / "sepsis_cases.xes"
 OUTPUT_DIR = HERE / "output"
 OUTPUT_DIR.mkdir(exist_ok=True)
 
@@ -60,12 +60,22 @@ print(f"Saving DFG to {dfg_svg} ...")
 synamine.save_visualization(dfg, str(dfg_svg))
 print()
 
+# ── 4b. Noise-filtered DFG ───────────────────────────────────────────────────
+print("Discovering noise-filtered DFG (noise_threshold=0.1)...")
+dfg_filtered = synamine.discover_dfg(log, noise_threshold=0.1)
+print(f"  Edges: {len(dfg_filtered.edges)} (was {len(dfg.edges)} unfiltered)")
+
+dfg_filtered_png = OUTPUT_DIR / "sepsis_dfg_filtered.png"
+print(f"Saving filtered DFG to {dfg_filtered_png} ...")
+synamine.save_visualization(dfg_filtered, str(dfg_filtered_png))
+print()
+
 # ── 5. Discover and save Variant Trie ────────────────────────────────────────
 print("Discovering variant trie...")
 trie = synamine.discover_variant_trie(log)
 print(f"  All variants: {trie.num_variants}")
 trie = trie.prune(min_count=15)
-print(f"  After pruning (min 10 cases): {trie.num_variants}")
+print(f"  After pruning (min 15 cases): {trie.num_variants}")
 
 trie_png = OUTPUT_DIR / "sepsis_variant_trie.png"
 print(f"Saving variant trie to {trie_png} ...")

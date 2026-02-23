@@ -5,6 +5,8 @@ from __future__ import annotations
 from typing import Any
 
 from synamine.models.dfg import DirectlyFollowsGraph
+from synamine.models.petri_net import PetriNet
+from synamine.models.process_tree import ProcessTree
 from synamine.models.variant_trie import VariantTrie
 
 
@@ -50,8 +52,30 @@ def view_dfg(dfg: DirectlyFollowsGraph) -> None:
     g.view()
 
 
+def view_petri_net(net: PetriNet) -> None:
+    """Display a Petri Net interactively."""
+    import graphviz
+
+    from synamine.visualization.petri_net import render_petri_net_dot
+
+    dot_source = render_petri_net_dot(net)
+    g = graphviz.Source(dot_source)
+    g.view()
+
+
+def view_process_tree(tree: ProcessTree) -> None:
+    """Display a Process Tree interactively."""
+    import graphviz
+
+    from synamine.visualization.process_tree import render_process_tree_dot
+
+    dot_source = render_process_tree_dot(tree)
+    g = graphviz.Source(dot_source)
+    g.view()
+
+
 def save_visualization(
-    model: VariantTrie | DirectlyFollowsGraph,
+    model: VariantTrie | DirectlyFollowsGraph | PetriNet | ProcessTree,
     path: str,
     **kwargs: Any,
 ) -> None:
@@ -59,7 +83,7 @@ def save_visualization(
 
     Parameters
     ----------
-    model : VariantTrie | DirectlyFollowsGraph
+    model : VariantTrie | DirectlyFollowsGraph | PetriNet | ProcessTree
         The model to visualize.
     path : str
         Output file path. Format is inferred from extension (.png, .svg, .pdf).
@@ -76,6 +100,14 @@ def save_visualization(
         from synamine.visualization.dfg import save_dfg
 
         save_dfg(model, path)
+    elif isinstance(model, PetriNet):
+        from synamine.visualization.petri_net import save_petri_net
+
+        save_petri_net(model, path)
+    elif isinstance(model, ProcessTree):
+        from synamine.visualization.process_tree import save_process_tree
+
+        save_process_tree(model, path)
     else:
         msg = f"Unsupported model type for visualization: {type(model).__name__}"
         raise TypeError(msg)

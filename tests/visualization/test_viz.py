@@ -166,8 +166,17 @@ class TestVariantTrieLayout:
         num_leaves = max(trie.num_variants, 1)
         width = num_leaves * _MIN_LEAF_GAP
         _layout_tree(
-            trie.root, 0, 0, width, 0, positions, edges, labels, colors,
-            root_count, node_counts,
+            trie.root,
+            0,
+            0,
+            width,
+            0,
+            positions,
+            edges,
+            labels,
+            colors,
+            root_count,
+            node_counts,
         )
         return positions
 
@@ -205,9 +214,7 @@ class TestVariantTrieLayout:
         leaf_xs = sorted(x for x, y in positions.values() if y == min_y)
         for i in range(1, len(leaf_xs)):
             gap = leaf_xs[i] - leaf_xs[i - 1]
-            assert gap >= _MIN_LEAF_GAP - 1e-9, (
-                f"Leaf spacing {gap:.3f} < {_MIN_LEAF_GAP}"
-            )
+            assert gap >= _MIN_LEAF_GAP - 1e-9, f"Leaf spacing {gap:.3f} < {_MIN_LEAF_GAP}"
 
     def test_count_leaves(self):
         from synamine.visualization.variant_trie import _count_leaves
@@ -278,9 +285,7 @@ class TestBoxNodeRendering:
 
         trie = synamine.discover_variant_trie(_make_log())
         ax = render_variant_trie(trie)
-        scatter_artists = [
-            c for c in ax.get_children() if isinstance(c, PathCollection)
-        ]
+        scatter_artists = [c for c in ax.get_children() if isinstance(c, PathCollection)]
         assert len(scatter_artists) == 0
 
     def test_boxes_present_as_patches(self):
@@ -288,9 +293,7 @@ class TestBoxNodeRendering:
 
         trie = synamine.discover_variant_trie(_make_log())
         ax = render_variant_trie(trie)
-        box_patches = [
-            p for p in ax.patches if isinstance(p, FancyBboxPatch)
-        ]
+        box_patches = [p for p in ax.patches if isinstance(p, FancyBboxPatch)]
         # At least root + some children
         assert len(box_patches) >= 3
 
@@ -300,12 +303,11 @@ class TestBoxNodeRendering:
 
         trie = synamine.discover_variant_trie(_make_log())
         ax = render_variant_trie(trie)
-        box_patches = [
-            p for p in ax.patches if isinstance(p, FancyBboxPatch)
-        ]
+        box_patches = [p for p in ax.patches if isinstance(p, FancyBboxPatch)]
         # Filter out edge-label annotations (they use annotate, not ax.text)
         node_texts = [
-            t for t in ax.texts
+            t
+            for t in ax.texts
             if not t.get_text().endswith("%") and t.get_text() != "Variant Trie Dendrogram"
         ]
         assert len(node_texts) == len(box_patches)
@@ -358,8 +360,17 @@ class TestLabelStrategy:
         num_leaves = max(trie.num_variants, 1)
         width = num_leaves * _MIN_LEAF_GAP
         _layout_tree(
-            trie.root, 0, 0, width, 0,
-            positions, edges, labels, colors, root_count, node_counts,
+            trie.root,
+            0,
+            0,
+            width,
+            0,
+            positions,
+            edges,
+            labels,
+            colors,
+            root_count,
+            node_counts,
         )
         node_fs, _ = _adaptive_font_sizes(num_leaves)
         fig, _ = plt.subplots(1, 1, figsize=(12, 8))
@@ -367,17 +378,30 @@ class TestLabelStrategy:
         dpi_y = 3.0 / 8.0
 
         auto_sizes = _compute_box_sizes(
-            labels, node_fs, fig, dpi_x, dpi_y, "auto", root_count, node_counts,
+            labels,
+            node_fs,
+            fig,
+            dpi_x,
+            dpi_y,
+            "auto",
+            root_count,
+            node_counts,
         )
         hide_sizes = _compute_box_sizes(
-            labels, node_fs, fig, dpi_x, dpi_y, "hide", root_count, node_counts,
+            labels,
+            node_fs,
+            fig,
+            dpi_x,
+            dpi_y,
+            "hide",
+            root_count,
+            node_counts,
         )
         plt.close(fig)
 
         # At least one node should have a shorter label with "hide"
         shorter_count = sum(
-            1 for nid in labels
-            if len(hide_sizes[nid][2]) < len(auto_sizes[nid][2])
+            1 for nid in labels if len(hide_sizes[nid][2]) < len(auto_sizes[nid][2])
         )
         assert shorter_count > 0
 
@@ -436,9 +460,7 @@ class TestPctReference:
         trie = synamine.discover_variant_trie(_make_log())
         ax = render_variant_trie(trie, pct_reference="relative")
         # Collect all edge-label texts (they end with %)
-        edge_texts = [
-            t.get_text() for t in ax.texts if t.get_text().endswith("%")
-        ]
+        edge_texts = [t.get_text() for t in ax.texts if t.get_text().endswith("%")]
         # With relative mode, B->C should be 66.7% and B->D should be 33.3%
         assert "66.7%" in edge_texts
         assert "33.3%" in edge_texts
@@ -457,3 +479,132 @@ class TestPctReference:
         with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as f:
             synamine.save_visualization(trie, f.name, pct_reference="relative")
             assert Path(f.name).stat().st_size > 0
+
+
+class TestPetriNetViz:
+    """Tests for Petri Net visualization."""
+
+    def test_save_png(self):
+        log = _make_log()
+        net = synamine.discover_petri_net(log, algorithm="alpha")
+        with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as f:
+            synamine.save_visualization(net, f.name)
+            assert Path(f.name).stat().st_size > 0
+
+    def test_save_svg(self):
+        log = _make_log()
+        net = synamine.discover_petri_net(log, algorithm="alpha")
+        with tempfile.NamedTemporaryFile(suffix=".svg", delete=False) as f:
+            synamine.save_visualization(net, f.name)
+            content = Path(f.name).read_text()
+            assert "<svg" in content
+
+    def test_dot_source(self):
+        from synamine.visualization.petri_net import render_petri_net_dot
+
+        log = _make_log()
+        net = synamine.discover_petri_net(log, algorithm="alpha")
+        dot = render_petri_net_dot(net)
+        assert "digraph PetriNet" in dot
+        # Should contain transitions
+        assert "lightskyblue" in dot
+
+    def test_render_png_bytes(self):
+        from synamine.visualization.petri_net import render_petri_net_png
+
+        log = _make_log()
+        net = synamine.discover_petri_net(log, algorithm="alpha")
+        data = render_petri_net_png(net)
+        assert isinstance(data, bytes)
+        assert len(data) > 0
+
+    def test_render_svg_string(self):
+        from synamine.visualization.petri_net import render_petri_net_svg
+
+        log = _make_log()
+        net = synamine.discover_petri_net(log, algorithm="alpha")
+        svg = render_petri_net_svg(net)
+        assert "<svg" in svg
+
+    def test_initial_marking_highlighted(self):
+        from synamine.visualization.petri_net import render_petri_net_dot
+
+        log = _make_log()
+        net = synamine.discover_petri_net(log, algorithm="alpha")
+        dot = render_petri_net_dot(net)
+        assert "palegreen" in dot
+
+    def test_final_marking_highlighted(self):
+        from synamine.visualization.petri_net import render_petri_net_dot
+
+        log = _make_log()
+        net = synamine.discover_petri_net(log, algorithm="alpha")
+        dot = render_petri_net_dot(net)
+        assert "lightsalmon" in dot
+
+
+class TestProcessTreeViz:
+    """Tests for Process Tree visualization."""
+
+    def test_save_png(self):
+        log = _make_log()
+        tree = synamine.discover_process_tree(log)
+        with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as f:
+            synamine.save_visualization(tree, f.name)
+            assert Path(f.name).stat().st_size > 0
+
+    def test_save_svg(self):
+        log = _make_log()
+        tree = synamine.discover_process_tree(log)
+        with tempfile.NamedTemporaryFile(suffix=".svg", delete=False) as f:
+            synamine.save_visualization(tree, f.name)
+            content = Path(f.name).read_text()
+            assert "<svg" in content
+
+    def test_dot_source(self):
+        from synamine.visualization.process_tree import render_process_tree_dot
+
+        log = _make_log()
+        tree = synamine.discover_process_tree(log)
+        dot = render_process_tree_dot(tree)
+        assert "digraph ProcessTree" in dot
+        # Should contain activity leaves
+        assert "lightskyblue" in dot
+
+    def test_render_png_bytes(self):
+        from synamine.visualization.process_tree import render_process_tree_png
+
+        log = _make_log()
+        tree = synamine.discover_process_tree(log)
+        data = render_process_tree_png(tree)
+        assert isinstance(data, bytes)
+        assert len(data) > 0
+
+    def test_render_svg_string(self):
+        from synamine.visualization.process_tree import render_process_tree_svg
+
+        log = _make_log()
+        tree = synamine.discover_process_tree(log)
+        svg = render_process_tree_svg(tree)
+        assert "<svg" in svg
+
+    def test_operator_nodes_present(self):
+        from synamine.visualization.process_tree import render_process_tree_dot
+
+        log = _make_log()
+        tree = synamine.discover_process_tree(log)
+        dot = render_process_tree_dot(tree)
+        # Operator nodes use lightyellow
+        assert "lightyellow" in dot
+
+    def test_tau_nodes_present(self):
+        """Tau leaves should use the tau symbol."""
+        from synamine.models.process_tree import Operator, ProcessTree
+        from synamine.visualization.process_tree import render_process_tree_dot
+
+        # Build a simple tree with tau
+        loop = ProcessTree(operator=Operator.LOOP)
+        loop.add_child(ProcessTree(label="A"))
+        loop.add_child(ProcessTree())  # tau
+        dot = render_process_tree_dot(loop)
+        assert "\u03c4" in dot

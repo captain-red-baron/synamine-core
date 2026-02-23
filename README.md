@@ -5,11 +5,11 @@ AI-powered process mining for Python. Fully open source, fully flexible, lightni
 ## Features
 
 - **Event Log Handling** -- Read and write event logs in CSV and XES (IEEE 1849) formats
-- **Process Discovery** -- Discover Directly-Follows Graphs (DFG) and Variant Tries from event logs
+- **Process Discovery** -- Discover process models using Alpha Miner, Heuristic Miner, Inductive Miner, DFG, and Variant Trie algorithms
+- **Process Models** -- Petri Nets, Process Trees, Directly-Follows Graphs, Variant Tries, and BPMN data structures
 - **Statistics** -- Extract variants, activities, start/end activities, and case durations
 - **Filtering** -- Filter cases by activity, time range, or variant
-- **Visualization** -- Render DFGs (Graphviz) and variant trie dendrograms (Matplotlib) with configurable label strategies and percentage modes
-- **Process Models** -- Data structures for Petri Nets, BPMN, and Process Trees
+- **Visualization** -- Render Petri Nets, Process Trees, DFGs (Graphviz) and variant trie dendrograms (Matplotlib)
 - **Typed** -- Full type annotations with `py.typed` marker
 
 ## Requirements
@@ -76,14 +76,19 @@ filtered = synamine.filter_by_activity(log, activities=["Approve"])
 filtered = synamine.filter_by_variant(log, top_k=5)
 filtered = synamine.filter_by_timeframe(log, start=datetime(2024, 1, 1))
 
-# Discover a Directly-Follows Graph
+# Discover process models
 dfg = synamine.discover_dfg(log)
+pn = synamine.discover_petri_net(log, algorithm="alpha")       # or "heuristic"
+pt = synamine.discover_process_tree(log)                        # Inductive Miner
+pn_from_dfg = synamine.convert_dfg_to_petri_net(dfg)
 
 # Discover a Variant Trie
 trie = synamine.discover_variant_trie(log)
 
 # Visualize (requires synamine[viz])
 synamine.save_visualization(dfg, "dfg.png")
+synamine.save_visualization(pn, "petri_net.png")
+synamine.save_visualization(pt, "process_tree.svg")
 synamine.save_visualization(trie, "trie.svg")
 
 # Prune rare variants and visualize with options
@@ -184,10 +189,10 @@ synamine-core/
 │   ├── _version.py              # Version string
 │   ├── read.py                  # read_csv(), read_xes()
 │   ├── write.py                 # write_csv(), write_xes()
-│   ├── discover.py              # discover_dfg(), discover_variant_trie()
+│   ├── discover.py              # discover_dfg(), discover_petri_net(), discover_process_tree(), ...
 │   ├── stats.py                 # get_variants(), get_activities(), ...
 │   ├── filter.py                # filter_by_activity(), filter_by_timeframe(), ...
-│   ├── viz.py                   # view_dfg(), save_visualization(), ...
+│   ├── viz.py                   # view_dfg(), view_petri_net(), save_visualization(), ...
 │   ├── models/
 │   │   ├── log.py               # EventLog, EventLogSchema, Event, Trace
 │   │   ├── dfg.py               # DirectlyFollowsGraph
@@ -199,11 +204,18 @@ synamine-core/
 │   │   ├── csv/                 # CSV importer/exporter
 │   │   └── xes/                 # XES importer/exporter
 │   ├── algo/
-│   │   ├── discovery/dfg/       # DFG discovery algorithm
+│   │   ├── discovery/
+│   │   │   ├── dfg/             # DFG discovery algorithm
+│   │   │   ├── alpha/           # Alpha Miner (Petri Net)
+│   │   │   ├── heuristic/       # Heuristic Miner (Petri Net)
+│   │   │   └── inductive/       # Inductive Miner (Process Tree)
+│   │   ├── conversion/          # DFG-to-Petri-Net conversion
 │   │   ├── statistics/          # Variant, activity, duration stats
 │   │   └── filtering/           # Activity, temporal, variant filters
 │   └── visualization/
 │       ├── dfg.py               # Graphviz-based DFG rendering
+│       ├── petri_net.py         # Graphviz-based Petri Net rendering
+│       ├── process_tree.py      # Graphviz-based Process Tree rendering
 │       └── variant_trie.py      # Matplotlib-based dendrogram
 ├── tests/
 │   ├── conftest.py              # Shared fixtures
@@ -234,8 +246,20 @@ synamine-core/
 
 | Function | Description |
 |----------|-------------|
-| `synamine.discover_dfg(log)` | Discover a Directly-Follows Graph |
+| `synamine.discover_dfg(log, noise_threshold=0.0)` | Discover a Directly-Follows Graph |
+| `synamine.discover_petri_net(log, algorithm="alpha")` | Discover a Petri Net (Alpha or Heuristic Miner) |
+| `synamine.discover_process_tree(log, noise_threshold=0.0)` | Discover a Process Tree (Inductive Miner) |
 | `synamine.discover_variant_trie(log, min_count=1)` | Discover a Variant Trie |
+| `synamine.convert_dfg_to_petri_net(dfg)` | Convert a DFG to a Petri Net |
+
+#### Discovery Algorithms
+
+| Algorithm | Output | Key Idea |
+|-----------|--------|----------|
+| **Alpha Miner** | Petri Net | Footprint matrix from ordering relations (causality, parallelism, choice) |
+| **Heuristic Miner** | Petri Net | Frequency-based dependency measure; noise-tolerant via `dependency_threshold` |
+| **Inductive Miner** | Process Tree | Recursive activity partitioning via cut detection (sequence, XOR, parallel, loop) |
+| **DFG-to-Petri-Net** | Petri Net | Structural conversion of any DFG into a Petri Net |
 
 ### Statistics
 
@@ -259,8 +283,10 @@ synamine-core/
 
 | Function | Description |
 |----------|-------------|
-| `synamine.save_visualization(model, path, **kwargs)` | Save DFG or VariantTrie to file (.png, .svg, .pdf) |
+| `synamine.save_visualization(model, path, **kwargs)` | Save any model to file (.png, .svg, .pdf) |
 | `synamine.view_dfg(dfg)` | Open DFG in system viewer |
+| `synamine.view_petri_net(net)` | Open Petri Net in system viewer |
+| `synamine.view_process_tree(tree)` | Open Process Tree in system viewer |
 | `synamine.view_variant_trie(trie, label_strategy, pct_reference)` | Open variant trie dendrogram |
 
 #### Variant Trie Options
@@ -316,6 +342,21 @@ Use `VariantTrie.prune(min_count=N)` to remove low-frequency branches before vis
 trie = synamine.discover_variant_trie(log)
 pruned = trie.prune(min_count=10)  # keep only variants with >= 10 traces
 synamine.save_visualization(pruned, "trie_pruned.png")
+```
+
+## Examples
+
+The `examples/` directory contains runnable scripts that demonstrate synamine's features using the **Sepsis Cases** event log.
+
+| Example | Description |
+|---------|-------------|
+| [`dfg_trie_dendrogram/`](examples/dfg_trie_dendrogram/) | DFG discovery (full + noise-filtered) and variant trie dendrogram |
+| [`discovery_algorithms/`](examples/discovery_algorithms/) | Compare Alpha Miner, Heuristic Miner, Inductive Miner, and DFG-to-Petri-Net conversion |
+
+```bash
+# Run an example (from the repository root)
+uv run python examples/dfg_trie_dendrogram/dfg_trie_dendrogram.py
+uv run python examples/discovery_algorithms/discover.py
 ```
 
 ## License
