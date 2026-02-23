@@ -167,13 +167,32 @@ class VariantTrie:
         yield from result
 
     def prune(self, min_count: int) -> VariantTrie:
-        """Return a new trie with branches below min_count removed."""
+        """Return a new trie with nodes below min_count removed.
+
+        Prunes at the node level: any branch where the node count drops
+        below min_count is cut off. This preserves the full structure of
+        high-traffic paths and keeps the root count from the original trie
+        so that percentages remain relative to the full log.
+        """
         new_trie = VariantTrie()
-        for variant, count in self.variants():
-            if count >= min_count:
-                for _ in range(count):
-                    new_trie._insert(list(variant))
+        new_trie.root = self._prune_node(self.root, min_count)
         return new_trie
+
+    @staticmethod
+    def _prune_node(node: VariantTrieNode, min_count: int) -> VariantTrieNode:
+        """Recursively copy a node, dropping children below min_count."""
+        new_node = VariantTrieNode(
+            activity=node.activity,
+            count=node.count,
+            end_count=node.end_count,
+            depth=node.depth,
+        )
+        for key, child in node.children.items():
+            if child.count >= min_count:
+                pruned_child = VariantTrie._prune_node(child, min_count)
+                pruned_child.parent = new_node
+                new_node.children[key] = pruned_child
+        return new_node
 
     # ── Serialization ──
 

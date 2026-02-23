@@ -61,9 +61,11 @@ synamine.save_visualization(dfg, str(dfg_svg))
 print()
 
 # ── 5. Discover and save Variant Trie ────────────────────────────────────────
-print("Discovering variant trie (top variants, min_count=10)...")
-trie = synamine.discover_variant_trie(log, min_count=10)
-print(f"  Variants (min 10 cases): {trie.num_variants}")
+print("Discovering variant trie...")
+trie = synamine.discover_variant_trie(log)
+print(f"  All variants: {trie.num_variants}")
+trie = trie.prune(min_count=15)
+print(f"  After pruning (min 10 cases): {trie.num_variants}")
 
 trie_png = OUTPUT_DIR / "sepsis_variant_trie.png"
 print(f"Saving variant trie to {trie_png} ...")

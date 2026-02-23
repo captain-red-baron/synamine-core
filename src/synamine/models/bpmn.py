@@ -51,16 +51,12 @@ class BpmnGraph:
     def model_type(self) -> str:
         return "bpmn"
 
-    def add_node(
-        self, id: str, name: str, node_type: BpmnNodeType, **props: Any
-    ) -> BpmnNode:
+    def add_node(self, id: str, name: str, node_type: BpmnNodeType, **props: Any) -> BpmnNode:
         node = BpmnNode(id=id, name=name, node_type=node_type, properties=props)
         self.nodes.add(node)
         return node
 
-    def add_edge(
-        self, id: str, source: BpmnNode, target: BpmnNode, **kwargs: Any
-    ) -> BpmnEdge:
+    def add_edge(self, id: str, source: BpmnNode, target: BpmnNode, **kwargs: Any) -> BpmnEdge:
         edge = BpmnEdge(id=id, source=source, target=target, **kwargs)
         self.edges.add(edge)
         return edge
@@ -74,9 +70,7 @@ class BpmnGraph:
     def to_dict(self) -> dict[str, Any]:
         return {
             "name": self.name,
-            "nodes": [
-                {"id": n.id, "name": n.name, "type": n.node_type.name} for n in self.nodes
-            ],
+            "nodes": [{"id": n.id, "name": n.name, "type": n.node_type.name} for n in self.nodes],
             "edges": [
                 {"id": e.id, "source": e.source.id, "target": e.target.id} for e in self.edges
             ],

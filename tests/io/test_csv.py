@@ -35,9 +35,7 @@ class TestCsvImport:
         )
         with tempfile.NamedTemporaryFile(suffix=".csv", delete=False) as f:
             df.to_csv(f.name, index=False)
-            log = synamine.read_csv(
-                f.name, case_id="order_id", activity="step", timestamp="ts"
-            )
+            log = synamine.read_csv(f.name, case_id="order_id", activity="step", timestamp="ts")
         assert log.num_cases == 2
         assert log.schema.case_id == "order_id"
 

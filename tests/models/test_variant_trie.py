@@ -82,7 +82,8 @@ class TestVariantTrie:
         trie = VariantTrie.from_log(_make_log())
         pruned = trie.prune(min_count=2)
         assert pruned.num_variants == 1
-        assert pruned.num_traces == 2
+        # Root count preserved from original trie for correct percentages
+        assert pruned.num_traces == 4
 
     def test_leaves(self):
         trie = VariantTrie.from_log(_make_log())

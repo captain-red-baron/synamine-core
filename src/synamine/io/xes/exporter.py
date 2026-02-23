@@ -57,9 +57,7 @@ def export_xes(log: EventLog, path: str | Path) -> None:
 
             # Timestamp
             ts = row[schema.timestamp]
-            ts_str = (
-                pd.Timestamp(ts).isoformat() if not isinstance(ts, str) else ts
-            )
+            ts_str = pd.Timestamp(ts).isoformat() if not isinstance(ts, str) else ts
             ts_attr = ET.SubElement(event_elem, "date")
             ts_attr.set("key", "time:timestamp")
             ts_attr.set("value", ts_str)

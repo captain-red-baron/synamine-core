@@ -37,6 +37,12 @@ site/
 # mypy
 .mypy_cache/
 
+# ruff
+.ruff_cache/
+
+# Claude Code
+.claude/
+
 # Example outputs
 examples/*/output/*.png
 examples/*/output/*.svg

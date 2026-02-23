@@ -8,7 +8,7 @@ AI-powered process mining for Python. Fully open source, fully flexible, lightni
 - **Process Discovery** -- Discover Directly-Follows Graphs (DFG) and Variant Tries from event logs
 - **Statistics** -- Extract variants, activities, start/end activities, and case durations
 - **Filtering** -- Filter cases by activity, time range, or variant
-- **Visualization** -- Render DFGs (Graphviz) and variant trie dendrograms (Matplotlib)
+- **Visualization** -- Render DFGs (Graphviz) and variant trie dendrograms (Matplotlib) with configurable label strategies and percentage modes
 - **Process Models** -- Data structures for Petri Nets, BPMN, and Process Trees
 - **Typed** -- Full type annotations with `py.typed` marker
 
@@ -85,6 +85,14 @@ trie = synamine.discover_variant_trie(log)
 # Visualize (requires synamine[viz])
 synamine.save_visualization(dfg, "dfg.png")
 synamine.save_visualization(trie, "trie.svg")
+
+# Prune rare variants and visualize with options
+pruned = trie.prune(min_count=5)
+synamine.save_visualization(
+    pruned, "trie_pruned.png",
+    label_strategy="truncate",
+    pct_reference="relative",
+)
 ```
 
 ## Custom Column Names
@@ -251,9 +259,64 @@ synamine-core/
 
 | Function | Description |
 |----------|-------------|
-| `synamine.save_visualization(model, path)` | Save DFG or VariantTrie to file (.png, .svg, .pdf) |
+| `synamine.save_visualization(model, path, **kwargs)` | Save DFG or VariantTrie to file (.png, .svg, .pdf) |
 | `synamine.view_dfg(dfg)` | Open DFG in system viewer |
-| `synamine.view_variant_trie(trie)` | Open variant trie dendrogram |
+| `synamine.view_variant_trie(trie, label_strategy, pct_reference)` | Open variant trie dendrogram |
+
+#### Variant Trie Options
+
+Both `save_visualization` (for `VariantTrie` models) and `view_variant_trie` accept these keyword arguments:
+
+**`label_strategy`** -- Controls how node labels are rendered when the tree is dense.
+
+| Value | Behavior |
+|-------|----------|
+| `"auto"` (default) | Boxes sized to fit the full activity label. Font size scales with tree density. |
+| `"truncate"` | Long labels are trimmed with an ellipsis (`...`) to fit a maximum box width. |
+| `"hide"` | Nodes with < 5% frequency show only their count (e.g. `(12)`) instead of the activity name. |
+
+**`pct_reference`** -- Controls what the edge percentages are relative to.
+
+| Value | Behavior |
+|-------|----------|
+| `"absolute"` (default) | Percentage of all traces (root count). "20%" means 20% of all cases pass through this edge. |
+| `"relative"` | Percentage of the parent node's count (branching probability). "20%" means 20% of traces reaching the parent continue down this branch. |
+
+**Example:**
+
+```python
+trie = synamine.discover_variant_trie(log)
+
+# Default: full labels, absolute percentages
+synamine.save_visualization(trie, "trie.png")
+
+# Truncate long labels, show branching probabilities
+synamine.save_visualization(
+    trie, "trie.png",
+    label_strategy="truncate",
+    pct_reference="relative",
+)
+
+# Hide rare nodes, keep absolute percentages
+synamine.save_visualization(trie, "trie.svg", label_strategy="hide")
+
+# Interactive viewer with options
+synamine.view_variant_trie(
+    trie,
+    label_strategy="hide",
+    pct_reference="relative",
+)
+```
+
+#### Variant Trie Pruning
+
+Use `VariantTrie.prune(min_count=N)` to remove low-frequency branches before visualization. The root count is preserved so percentages remain accurate.
+
+```python
+trie = synamine.discover_variant_trie(log)
+pruned = trie.prune(min_count=10)  # keep only variants with >= 10 traces
+synamine.save_visualization(pruned, "trie_pruned.png")
+```
 
 ## License
 
