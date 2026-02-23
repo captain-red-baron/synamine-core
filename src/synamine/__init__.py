@@ -8,7 +8,12 @@ synamine: AI-powered process mining for Python.
 """
 
 from synamine._version import __version__
-from synamine.discover import convert_dfg_to_petri_net, discover_dfg, discover_variant_trie
+from synamine.discover import (
+    convert_dfg_to_petri_net,
+    discover_dfg,
+    discover_petri_net,
+    discover_variant_trie,
+)
 from synamine.filter import filter_by_activity, filter_by_timeframe, filter_by_variant
 from synamine.models.bpmn import BpmnGraph
 from synamine.models.dfg import DirectlyFollowsGraph
@@ -42,6 +47,7 @@ __all__ = [
     "__version__",
     "convert_dfg_to_petri_net",
     "discover_dfg",
+    "discover_petri_net",
     "discover_variant_trie",
     "filter_by_activity",
     "filter_by_timeframe",

@@ -53,6 +53,57 @@ def discover_variant_trie(log: EventLog, *, min_count: int = 1) -> VariantTrie:
     return trie
 
 
+def discover_petri_net(
+    log: EventLog,
+    *,
+    algorithm: str = "alpha",
+    noise_threshold: float = 0.0,
+    dependency_threshold: float = 0.5,
+    and_threshold: float = 0.65,
+    loop_two_threshold: float = 0.5,
+) -> PetriNet:
+    """Discover a Petri Net from an event log.
+
+    Parameters
+    ----------
+    log : EventLog
+        The event log to analyze.
+    algorithm : str, default "alpha"
+        Discovery algorithm to use ("alpha" or "heuristic").
+    noise_threshold : float, default 0.0
+        Filter infrequent edges (0.0 = keep all).
+    dependency_threshold : float, default 0.5
+        Heuristic Miner: minimum dependency measure to keep an edge.
+    and_threshold : float, default 0.65
+        Heuristic Miner: threshold for AND-split/join detection.
+    loop_two_threshold : float, default 0.5
+        Heuristic Miner: threshold for length-2 loop detection.
+
+    Returns
+    -------
+    PetriNet
+    """
+    if algorithm == "alpha":
+        from synamine.algo.discovery.alpha import AlphaConfig, apply
+
+        config = AlphaConfig(noise_threshold=noise_threshold)
+        return apply(log, config)
+    elif algorithm == "heuristic":
+        from synamine.algo.discovery.heuristic import HeuristicConfig
+        from synamine.algo.discovery.heuristic import apply as h_apply
+
+        config_h = HeuristicConfig(
+            noise_threshold=noise_threshold,
+            dependency_threshold=dependency_threshold,
+            and_threshold=and_threshold,
+            loop_two_threshold=loop_two_threshold,
+        )
+        return h_apply(log, config_h)
+    else:
+        msg = f"Unknown algorithm: {algorithm!r}. Choose 'alpha' or 'heuristic'."
+        raise ValueError(msg)
+
+
 def convert_dfg_to_petri_net(dfg: DirectlyFollowsGraph) -> PetriNet:
     """Convert a Directly-Follows Graph to a Petri Net.
 
