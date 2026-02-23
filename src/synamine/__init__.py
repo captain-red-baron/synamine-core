@@ -8,5 +8,12 @@ synamine: AI-powered process mining for Python.
 """
 
 from synamine._version import __version__
+from synamine.models.log import Event, EventLog, EventLogSchema, Trace
 
-__all__ = ["__version__"]
+__all__ = [
+    "Event",
+    "EventLog",
+    "EventLogSchema",
+    "Trace",
+    "__version__",
+]
