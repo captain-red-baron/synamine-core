@@ -5,6 +5,7 @@ from __future__ import annotations
 from synamine.models.dfg import DirectlyFollowsGraph
 from synamine.models.log import EventLog
 from synamine.models.petri_net import PetriNet
+from synamine.models.process_tree import ProcessTree
 from synamine.models.variant_trie import VariantTrie
 
 
@@ -102,6 +103,30 @@ def discover_petri_net(
     else:
         msg = f"Unknown algorithm: {algorithm!r}. Choose 'alpha' or 'heuristic'."
         raise ValueError(msg)
+
+
+def discover_process_tree(
+    log: EventLog,
+    *,
+    noise_threshold: float = 0.0,
+) -> ProcessTree:
+    """Discover a Process Tree from an event log using the Inductive Miner.
+
+    Parameters
+    ----------
+    log : EventLog
+        The event log to analyze.
+    noise_threshold : float, default 0.0
+        Filter infrequent edges (0.0 = keep all, 0.2 = remove bottom 20%).
+
+    Returns
+    -------
+    ProcessTree
+    """
+    from synamine.algo.discovery.inductive import InductiveConfig, apply
+
+    config = InductiveConfig(noise_threshold=noise_threshold)
+    return apply(log, config)
 
 
 def convert_dfg_to_petri_net(dfg: DirectlyFollowsGraph) -> PetriNet:

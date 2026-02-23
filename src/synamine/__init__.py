@@ -12,6 +12,7 @@ from synamine.discover import (
     convert_dfg_to_petri_net,
     discover_dfg,
     discover_petri_net,
+    discover_process_tree,
     discover_variant_trie,
 )
 from synamine.filter import filter_by_activity, filter_by_timeframe, filter_by_variant
@@ -48,6 +49,7 @@ __all__ = [
     "convert_dfg_to_petri_net",
     "discover_dfg",
     "discover_petri_net",
+    "discover_process_tree",
     "discover_variant_trie",
     "filter_by_activity",
     "filter_by_timeframe",
