@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from synamine.models.dfg import DirectlyFollowsGraph
 from synamine.models.log import EventLog
+from synamine.models.petri_net import PetriNet
 from synamine.models.variant_trie import VariantTrie
 
 
@@ -50,3 +51,21 @@ def discover_variant_trie(log: EventLog, *, min_count: int = 1) -> VariantTrie:
     if min_count > 1:
         trie = trie.prune(min_count)
     return trie
+
+
+def convert_dfg_to_petri_net(dfg: DirectlyFollowsGraph) -> PetriNet:
+    """Convert a Directly-Follows Graph to a Petri Net.
+
+    Parameters
+    ----------
+    dfg : DirectlyFollowsGraph
+        The DFG to convert.
+
+    Returns
+    -------
+    PetriNet
+        A Petri Net with one transition per activity.
+    """
+    from synamine.algo.conversion.dfg_to_petri_net import convert
+
+    return convert(dfg)
