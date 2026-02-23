@@ -88,10 +88,28 @@ def render_variant_trie(trie: VariantTrie, ax: Axes | None = None) -> Axes:
 
     _layout_tree(trie.root, 0, 0, width, 0, positions, edges, labels, colors, root_count)
 
-    for parent_id, child_id, _ in edges:
+    max_lw = 12.0
+    min_lw = 0.5
+    for parent_id, child_id, count in edges:
         px, py = positions[parent_id]
         cx, cy = positions[child_id]
-        ax.plot([px, cx], [py, cy], color="steelblue", linewidth=1.5, alpha=0.7)
+        pct = count / root_count * 100
+        lw = min_lw + (max_lw - min_lw) * (count / root_count)
+        ax.plot(
+            [px, cx], [py, cy], color="steelblue", linewidth=lw, alpha=0.7, solid_capstyle="round"
+        )
+        mid_x, mid_y = (px + cx) / 2, (py + cy) / 2
+        ax.annotate(
+            f"{pct:.1f}%",
+            (mid_x, mid_y),
+            fontsize=6,
+            ha="center",
+            va="center",
+            color="white",
+            fontweight="bold",
+            bbox={"boxstyle": "round,pad=0.15", "fc": "steelblue", "ec": "none", "alpha": 0.85},
+            zorder=4,
+        )
 
     for node_id, (x, y) in positions.items():
         intensity = colors.get(node_id, 0.0)

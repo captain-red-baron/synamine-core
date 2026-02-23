@@ -83,9 +83,15 @@ class EventLog:
         if missing:
             raise ValueError(f"Missing required columns: {missing}")
         if not pd.api.types.is_datetime64_any_dtype(self._data[self._schema.timestamp]):
-            self._data[self._schema.timestamp] = pd.to_datetime(
-                self._data[self._schema.timestamp]
-            )
+            try:
+                self._data[self._schema.timestamp] = pd.to_datetime(
+                    self._data[self._schema.timestamp]
+                )
+            except ValueError:
+                # Mixed timezones -- normalize to UTC
+                self._data[self._schema.timestamp] = pd.to_datetime(
+                    self._data[self._schema.timestamp], utc=True
+                )
 
     @property
     def schema(self) -> EventLogSchema:
@@ -119,9 +125,7 @@ class EventLog:
                 Event(
                     activity=row[self._schema.activity],
                     timestamp=row[self._schema.timestamp],
-                    resource=(
-                        row.get(self._schema.resource) if self._schema.resource else None
-                    ),
+                    resource=(row.get(self._schema.resource) if self._schema.resource else None),
                     attributes={
                         k: v
                         for k, v in row.items()

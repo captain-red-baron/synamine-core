@@ -36,3 +36,8 @@ site/
 
 # mypy
 .mypy_cache/
+
+# Example outputs
+examples/*/output/*.png
+examples/*/output/*.svg
+examples/*/output/*.pdf
