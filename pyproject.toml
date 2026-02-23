@@ -52,11 +52,11 @@ all = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/synamine/synamine-core"
-Documentation = "https://synamine.github.io/synamine-core/"
-Repository = "https://github.com/synamine/synamine-core"
-Issues = "https://github.com/synamine/synamine-core/issues"
-Changelog = "https://github.com/synamine/synamine-core/blob/main/CHANGELOG.md"
+Homepage = "https://github.com/captain-red-baron/synamine-core"
+Documentation = "https://captain-red-baron.github.io/synamine-core/"
+Repository = "https://github.com/captain-red-baron/synamine-core"
+Issues = "https://github.com/captain-red-baron/synamine-core/issues"
+Changelog = "https://github.com/captain-red-baron/synamine-core/blob/main/CHANGELOG.md"
 
 [build-system]
 requires = ["hatchling"]
@@ -74,6 +74,10 @@ dev = [
     "mypy>=1.10.0",
     "pandas-stubs>=2.2.0",
     "pre-commit>=3.7.0",
+]
+docs = [
+    "mkdocs-material>=9.5.0",
+    "mkdocstrings[python]>=0.24.0",
 ]
 
 [tool.ruff]
