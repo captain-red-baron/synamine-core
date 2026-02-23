@@ -1,0 +1,59 @@
+case_id,activity,timestamp,resource
+1,Register Request,2024-01-01 08:00:00,Alice
+1,Examine Thoroughly,2024-01-01 09:00:00,Bob
+1,Check Ticket,2024-01-01 10:00:00,Charlie
+1,Decide,2024-01-01 11:00:00,Alice
+1,Pay Compensation,2024-01-01 12:00:00,Bob
+2,Register Request,2024-01-02 08:00:00,Alice
+2,Check Ticket,2024-01-02 09:00:00,Charlie
+2,Examine Casually,2024-01-02 10:00:00,Bob
+2,Decide,2024-01-02 11:00:00,Alice
+2,Reject Request,2024-01-02 12:00:00,Charlie
+3,Register Request,2024-01-03 08:00:00,Bob
+3,Examine Thoroughly,2024-01-03 09:00:00,Alice
+3,Check Ticket,2024-01-03 10:00:00,Charlie
+3,Decide,2024-01-03 11:00:00,Bob
+3,Pay Compensation,2024-01-03 12:00:00,Alice
+4,Register Request,2024-01-04 08:00:00,Charlie
+4,Check Ticket,2024-01-04 09:00:00,Alice
+4,Examine Casually,2024-01-04 10:00:00,Bob
+4,Decide,2024-01-04 11:00:00,Charlie
+4,Reinitiate Request,2024-01-04 12:00:00,Alice
+4,Examine Thoroughly,2024-01-04 13:00:00,Bob
+4,Check Ticket,2024-01-04 14:00:00,Charlie
+4,Decide,2024-01-04 15:00:00,Alice
+4,Pay Compensation,2024-01-04 16:00:00,Bob
+5,Register Request,2024-01-05 08:00:00,Alice
+5,Examine Casually,2024-01-05 09:00:00,Charlie
+5,Check Ticket,2024-01-05 10:00:00,Bob
+5,Decide,2024-01-05 11:00:00,Alice
+5,Reject Request,2024-01-05 12:00:00,Charlie
+6,Register Request,2024-01-06 08:00:00,Bob
+6,Examine Thoroughly,2024-01-06 09:00:00,Alice
+6,Check Ticket,2024-01-06 10:00:00,Charlie
+6,Decide,2024-01-06 11:00:00,Bob
+6,Pay Compensation,2024-01-06 12:00:00,Alice
+7,Register Request,2024-01-07 08:00:00,Charlie
+7,Check Ticket,2024-01-07 09:00:00,Alice
+7,Examine Casually,2024-01-07 10:00:00,Bob
+7,Decide,2024-01-07 11:00:00,Charlie
+7,Reject Request,2024-01-07 12:00:00,Alice
+8,Register Request,2024-01-08 08:00:00,Alice
+8,Examine Thoroughly,2024-01-08 09:00:00,Bob
+8,Check Ticket,2024-01-08 10:00:00,Charlie
+8,Decide,2024-01-08 11:00:00,Alice
+8,Reinitiate Request,2024-01-08 12:00:00,Bob
+8,Check Ticket,2024-01-08 13:00:00,Charlie
+8,Examine Casually,2024-01-08 14:00:00,Alice
+8,Decide,2024-01-08 15:00:00,Bob
+8,Pay Compensation,2024-01-08 16:00:00,Charlie
+9,Register Request,2024-01-09 08:00:00,Bob
+9,Examine Casually,2024-01-09 09:00:00,Alice
+9,Check Ticket,2024-01-09 10:00:00,Charlie
+9,Decide,2024-01-09 11:00:00,Bob
+9,Pay Compensation,2024-01-09 12:00:00,Alice
+10,Register Request,2024-01-10 08:00:00,Charlie
+10,Examine Thoroughly,2024-01-10 09:00:00,Alice
+10,Check Ticket,2024-01-10 10:00:00,Bob
+10,Decide,2024-01-10 11:00:00,Charlie
+10,Reject Request,2024-01-10 12:00:00,Alice
