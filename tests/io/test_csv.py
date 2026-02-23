@@ -63,6 +63,62 @@ class TestCsvImport:
         assert "Decide" in log.activities
 
 
+class TestReadDataFrame:
+    def test_default_columns(self, sample_df):
+        log = synamine.read_dataframe(sample_df)
+        assert isinstance(log, EventLog)
+        assert log.num_cases == 2
+        assert log.num_events == 7
+
+    def test_custom_columns(self):
+        df = pd.DataFrame(
+            {
+                "order_id": ["1", "1", "2", "2"],
+                "step": ["A", "B", "A", "C"],
+                "ts": pd.to_datetime(
+                    [
+                        "2024-01-01 10:00",
+                        "2024-01-01 11:00",
+                        "2024-01-02 10:00",
+                        "2024-01-02 11:00",
+                    ]
+                ),
+            }
+        )
+        log = synamine.read_dataframe(df, case_id="order_id", activity="step", timestamp="ts")
+        assert log.num_cases == 2
+        assert log.schema.case_id == "order_id"
+
+    def test_does_not_mutate_original(self, sample_df):
+        original_len = len(sample_df)
+        log = synamine.read_dataframe(sample_df)
+        assert len(sample_df) == original_len
+        assert log.num_events == original_len
+
+    def test_string_timestamps_parsed(self):
+        df = pd.DataFrame(
+            {
+                "case_id": ["1", "1"],
+                "activity": ["A", "B"],
+                "timestamp": ["2024-01-01 10:00", "2024-01-01 11:00"],
+            }
+        )
+        log = synamine.read_dataframe(df)
+        assert pd.api.types.is_datetime64_any_dtype(log.df["timestamp"])
+
+    def test_missing_column_raises(self):
+        import pytest
+
+        df = pd.DataFrame({"case_id": ["1"], "activity": ["A"]})
+        with pytest.raises(ValueError, match="Missing required columns"):
+            synamine.read_dataframe(df)
+
+    def test_pipeline_with_discover(self, sample_df):
+        log = synamine.read_dataframe(sample_df)
+        dfg = synamine.discover_dfg(log)
+        assert len(dfg.edges) > 0
+
+
 class TestCsvExport:
     def test_write_read_roundtrip(self, sample_log):
         with tempfile.NamedTemporaryFile(suffix=".csv", delete=False) as f:

@@ -22,7 +22,7 @@ from synamine.models.log import Event, EventLog, EventLogSchema, Trace
 from synamine.models.petri_net import Marking, PetriNet
 from synamine.models.process_tree import Operator, ProcessTree
 from synamine.models.variant_trie import VariantTrie
-from synamine.read import read_csv, read_xes
+from synamine.read import read_csv, read_dataframe, read_xes
 from synamine.stats import (
     get_activities,
     get_case_durations,
@@ -66,6 +66,7 @@ __all__ = [
     "get_start_activities",
     "get_variants",
     "read_csv",
+    "read_dataframe",
     "read_xes",
     "save_visualization",
     "view_dfg",

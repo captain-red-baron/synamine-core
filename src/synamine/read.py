@@ -5,7 +5,38 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
+import pandas as pd
+
 from synamine.models.log import EventLog, EventLogSchema
+
+
+def read_dataframe(
+    df: pd.DataFrame,
+    *,
+    case_id: str = "case_id",
+    activity: str = "activity",
+    timestamp: str = "timestamp",
+) -> EventLog:
+    """Create an EventLog from an existing pandas DataFrame.
+
+    Parameters
+    ----------
+    df : pd.DataFrame
+        DataFrame with at least case-id, activity, and timestamp columns.
+    case_id : str, default "case_id"
+        Column name for case identifiers.
+    activity : str, default "activity"
+        Column name for activity labels.
+    timestamp : str, default "timestamp"
+        Column name for timestamps.
+
+    Returns
+    -------
+    EventLog
+        The event log.
+    """
+    schema = EventLogSchema(case_id=case_id, activity=activity, timestamp=timestamp)
+    return EventLog(df, schema)
 
 
 def read_csv(
