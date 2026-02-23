@@ -61,6 +61,7 @@ import synamine
 # Read an event log
 log = synamine.read_csv("events.csv")
 # or: log = synamine.read_xes("events.xes")
+# or from an existing DataFrame: log = synamine.read_dataframe(df)
 
 # Explore statistics
 print(f"Cases: {log.num_cases}, Events: {log.num_events}")
@@ -100,9 +101,24 @@ synamine.save_visualization(
 )
 ```
 
+## From a pandas DataFrame
+
+If you already have a DataFrame (e.g. in a Jupyter notebook), use `read_dataframe` directly -- no file I/O needed:
+
+```python
+import pandas as pd
+import synamine
+
+df = pd.read_sql("SELECT * FROM events", conn)
+log = synamine.read_dataframe(df)
+
+# With custom column names
+log = synamine.read_dataframe(df, case_id="order_id", activity="step", timestamp="ts")
+```
+
 ## Custom Column Names
 
-By default, synamine expects columns named `case_id`, `activity`, and `timestamp`. You can override this:
+By default, synamine expects columns named `case_id`, `activity`, and `timestamp`. You can override this for any read function:
 
 ```python
 log = synamine.read_csv(
@@ -187,7 +203,7 @@ synamine-core/
 ├── src/synamine/
 │   ├── __init__.py              # Public API
 │   ├── _version.py              # Version string
-│   ├── read.py                  # read_csv(), read_xes()
+│   ├── read.py                  # read_csv(), read_xes(), read_dataframe()
 │   ├── write.py                 # write_csv(), write_xes()
 │   ├── discover.py              # discover_dfg(), discover_petri_net(), discover_process_tree(), ...
 │   ├── stats.py                 # get_variants(), get_activities(), ...
@@ -239,6 +255,7 @@ synamine-core/
 |----------|-------------|
 | `synamine.read_csv(path, ...)` | Read a CSV file into an EventLog |
 | `synamine.read_xes(path)` | Read an XES file into an EventLog |
+| `synamine.read_dataframe(df, ...)` | Create an EventLog from a pandas DataFrame |
 | `synamine.write_csv(log, path)` | Write an EventLog to CSV |
 | `synamine.write_xes(log, path)` | Write an EventLog to XES |
 
