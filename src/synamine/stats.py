@@ -38,3 +38,45 @@ def get_case_durations(log: EventLog) -> dict[str, float]:
     from synamine.algo.statistics.case_duration import get_case_durations as _get_durations
 
     return _get_durations(log)
+
+
+def get_case_lengths(log: EventLog) -> dict[str, int]:
+    """Get number of events per case."""
+    from synamine.algo.statistics.case_length import get_case_lengths as _get
+
+    return _get(log)
+
+
+def get_activity_durations(log: EventLog) -> dict[str, dict[str, float]]:
+    """Get sojourn time statistics per activity."""
+    from synamine.algo.statistics.activity_duration import get_activity_durations as _get
+
+    return _get(log)
+
+
+def get_waiting_times(log: EventLog) -> list[float]:
+    """Get all inter-event waiting times in seconds."""
+    from synamine.algo.statistics.waiting_time import get_waiting_times as _get
+
+    return _get(log)
+
+
+def get_rework(log: EventLog) -> dict[str, int]:
+    """Get rework frequency per activity."""
+    from synamine.algo.statistics.rework import get_rework as _get
+
+    return _get(log)
+
+
+def get_resource_workload(log: EventLog) -> dict[str, int] | None:
+    """Get event count per resource."""
+    from synamine.algo.statistics.resource import get_resource_workload as _get
+
+    return _get(log)
+
+
+def get_resource_activity_matrix(log: EventLog) -> dict[str, dict[str, int]] | None:
+    """Get activity counts per resource."""
+    from synamine.algo.statistics.resource import get_resource_activity_matrix as _get
+
+    return _get(log)

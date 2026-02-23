@@ -2,12 +2,17 @@
 
 from __future__ import annotations
 
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from synamine.models.dfg import DirectlyFollowsGraph
 from synamine.models.petri_net import PetriNet
 from synamine.models.process_tree import ProcessTree
 from synamine.models.variant_trie import VariantTrie
+
+if TYPE_CHECKING:
+    from matplotlib.figure import Figure
+
+    from synamine.models.log import EventLog
 
 
 def view_variant_trie(
@@ -111,3 +116,52 @@ def save_visualization(
     else:
         msg = f"Unsupported model type for visualization: {type(model).__name__}"
         raise TypeError(msg)
+
+
+# ── Chart visualizations ─────────────────────────────────────────────────────
+
+
+def plot_activity_frequencies(log: EventLog, *, path: str | None = None) -> Figure | None:
+    """Plot activity frequency bar chart."""
+    from synamine.visualization.charts import plot_activity_frequencies as _plot
+
+    return _plot(log, path=path)
+
+
+def plot_case_durations(log: EventLog, *, path: str | None = None) -> Figure | None:
+    """Plot case duration histogram."""
+    from synamine.visualization.charts import plot_case_durations as _plot
+
+    return _plot(log, path=path)
+
+
+def plot_case_lengths(log: EventLog, *, path: str | None = None) -> Figure | None:
+    """Plot case length histogram."""
+    from synamine.visualization.charts import plot_case_lengths as _plot
+
+    return _plot(log, path=path)
+
+
+def plot_start_end_activities(log: EventLog, *, path: str | None = None) -> Figure | None:
+    """Plot start and end activity bar chart."""
+    from synamine.visualization.charts import plot_start_end_activities as _plot
+
+    return _plot(log, path=path)
+
+
+def plot_variant_frequencies(
+    log: EventLog, *, path: str | None = None, top_k: int = 10
+) -> Figure | None:
+    """Plot top-k variant frequency bar chart."""
+    from synamine.visualization.charts import plot_variant_frequencies as _plot
+
+    return _plot(log, path=path, top_k=top_k)
+
+
+def plot_cases_over_time(
+    log: EventLog, *, path: str | None = None, freq: str = "W"
+) -> Figure | None:
+    """Plot cases over time line chart."""
+    from synamine.visualization.charts import plot_cases_over_time as _plot
+
+    return _plot(log, path=path, freq=freq)
