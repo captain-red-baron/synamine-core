@@ -16,6 +16,13 @@ from synamine.models.petri_net import Marking, PetriNet
 from synamine.models.process_tree import Operator, ProcessTree
 from synamine.models.variant_trie import VariantTrie
 from synamine.read import read_csv, read_xes
+from synamine.stats import (
+    get_activities,
+    get_case_durations,
+    get_end_activities,
+    get_start_activities,
+    get_variants,
+)
 from synamine.write import write_csv, write_xes
 
 __all__ = [
@@ -33,6 +40,11 @@ __all__ = [
     "__version__",
     "discover_dfg",
     "discover_variant_trie",
+    "get_activities",
+    "get_case_durations",
+    "get_end_activities",
+    "get_start_activities",
+    "get_variants",
     "read_csv",
     "read_xes",
     "write_csv",
