@@ -24,6 +24,7 @@ from synamine.stats import (
     get_start_activities,
     get_variants,
 )
+from synamine.viz import save_visualization, view_dfg, view_variant_trie
 from synamine.write import write_csv, write_xes
 
 __all__ = [
@@ -51,6 +52,9 @@ __all__ = [
     "get_variants",
     "read_csv",
     "read_xes",
+    "save_visualization",
+    "view_dfg",
+    "view_variant_trie",
     "write_csv",
     "write_xes",
 ]
