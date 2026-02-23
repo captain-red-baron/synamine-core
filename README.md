@@ -7,9 +7,9 @@ AI-powered process mining for Python. Fully open source, fully flexible, lightni
 - **Event Log Handling** -- Read and write event logs in CSV and XES (IEEE 1849) formats
 - **Process Discovery** -- Discover process models using Alpha Miner, Heuristic Miner, Inductive Miner, DFG, and Variant Trie algorithms
 - **Process Models** -- Petri Nets, Process Trees, Directly-Follows Graphs, Variant Tries, and BPMN data structures
-- **Statistics** -- Extract variants, activities, start/end activities, and case durations
+- **Statistics** -- Variants, activities, case durations, case lengths, sojourn times, waiting times, rework, resource workload
 - **Filtering** -- Filter cases by activity, time range, or variant
-- **Visualization** -- Render Petri Nets, Process Trees, DFGs (Graphviz) and variant trie dendrograms (Matplotlib)
+- **Visualization** -- Render Petri Nets, Process Trees, DFGs (Graphviz), variant trie dendrograms, and statistics charts (Matplotlib)
 - **Typed** -- Full type annotations with `py.typed` marker
 
 ## Requirements
@@ -232,6 +232,7 @@ synamine-core/
 │       ├── dfg.py               # Graphviz-based DFG rendering
 │       ├── petri_net.py         # Graphviz-based Petri Net rendering
 │       ├── process_tree.py      # Graphviz-based Process Tree rendering
+│       ├── charts.py            # Matplotlib statistics charts
 │       └── variant_trie.py      # Matplotlib-based dendrogram
 ├── tests/
 │   ├── conftest.py              # Shared fixtures
@@ -287,6 +288,12 @@ synamine-core/
 | `synamine.get_start_activities(log)` | Get start activity frequencies |
 | `synamine.get_end_activities(log)` | Get end activity frequencies |
 | `synamine.get_case_durations(log)` | Get case durations in seconds |
+| `synamine.get_case_lengths(log)` | Get number of events per case |
+| `synamine.get_activity_durations(log)` | Get sojourn time stats per activity (mean, median, min, max, stdev) |
+| `synamine.get_waiting_times(log)` | Get all inter-event waiting times as a flat list |
+| `synamine.get_rework(log)` | Get count of cases with repeated activities |
+| `synamine.get_resource_workload(log)` | Get event count per resource (or `None`) |
+| `synamine.get_resource_activity_matrix(log)` | Get resource x activity counts (or `None`) |
 
 ### Filtering
 
@@ -305,6 +312,29 @@ synamine-core/
 | `synamine.view_petri_net(net)` | Open Petri Net in system viewer |
 | `synamine.view_process_tree(tree)` | Open Process Tree in system viewer |
 | `synamine.view_variant_trie(trie, label_strategy, pct_reference)` | Open variant trie dendrogram |
+
+#### Statistics Charts
+
+All chart functions accept `path=` to save directly to file, or return a `Figure` when called without it.
+
+| Function | Chart Type |
+|----------|-----------|
+| `synamine.plot_activity_frequencies(log)` | Horizontal bar chart |
+| `synamine.plot_case_durations(log)` | Duration histogram (hours) |
+| `synamine.plot_case_lengths(log)` | Case length histogram |
+| `synamine.plot_start_end_activities(log)` | Grouped bar chart (start vs end) |
+| `synamine.plot_variant_frequencies(log, top_k=10)` | Top-k variant bar chart |
+| `synamine.plot_cases_over_time(log, freq="W")` | Case arrivals line chart |
+
+```python
+# Save chart to file
+synamine.plot_activity_frequencies(log, path="activities.png")
+
+# Get Figure for customization in Jupyter
+fig = synamine.plot_case_durations(log)
+fig.axes[0].set_title("My Custom Title")
+fig.savefig("custom.png")
+```
 
 #### Variant Trie Options
 
@@ -369,11 +399,13 @@ The `examples/` directory contains runnable scripts that demonstrate synamine's 
 |---------|-------------|
 | [`dfg_trie_dendrogram/`](examples/dfg_trie_dendrogram/) | DFG discovery (full + noise-filtered) and variant trie dendrogram |
 | [`discovery_algorithms/`](examples/discovery_algorithms/) | Compare Alpha Miner, Heuristic Miner, Inductive Miner, and DFG-to-Petri-Net conversion |
+| [`statistics/`](examples/statistics/) | Process statistics and chart visualizations (activity frequencies, durations, rework, etc.) |
 
 ```bash
 # Run an example (from the repository root)
 uv run python examples/dfg_trie_dendrogram/dfg_trie_dendrogram.py
 uv run python examples/discovery_algorithms/discover.py
+uv run python examples/statistics/process_statistics.py
 ```
 
 ## License
