@@ -8,6 +8,7 @@ synamine: AI-powered process mining for Python.
 """
 
 from synamine._version import __version__
+from synamine.discover import discover_dfg, discover_variant_trie
 from synamine.models.bpmn import BpmnGraph
 from synamine.models.dfg import DirectlyFollowsGraph
 from synamine.models.log import Event, EventLog, EventLogSchema, Trace
@@ -30,6 +31,8 @@ __all__ = [
     "Trace",
     "VariantTrie",
     "__version__",
+    "discover_dfg",
+    "discover_variant_trie",
     "read_csv",
     "read_xes",
     "write_csv",
