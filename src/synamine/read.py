@@ -40,3 +40,24 @@ def read_csv(
 
     schema = EventLogSchema(case_id=case_id, activity=activity, timestamp=timestamp)
     return import_csv(path, schema=schema, **pandas_kwargs)
+
+
+def read_xes(path: str | Path) -> EventLog:
+    """Read a XES file into an EventLog.
+
+    Parses IEEE 1849 XES XML format. Maps ``concept:name`` to activity,
+    ``time:timestamp`` to timestamp, and trace ``concept:name`` to case_id.
+
+    Parameters
+    ----------
+    path : str or Path
+        Path to the XES file.
+
+    Returns
+    -------
+    EventLog
+        The loaded event log.
+    """
+    from synamine.io.xes.importer import import_xes
+
+    return import_xes(path)
