@@ -1,8 +1,11 @@
 import pandas as pd
+import pytest
 
 import synamine
 from synamine.models.dfg import DirectlyFollowsGraph
 from synamine.models.log import EventLog, EventLogSchema
+from synamine.models.petri_net import PetriNet
+from synamine.models.process_tree import ProcessTree
 from synamine.models.variant_trie import VariantTrie
 
 
@@ -49,3 +52,39 @@ class TestDiscoverAPI:
         assert dfg.edges[("A", "B")] == 3
         assert dfg.edges[("B", "C")] == 2
         assert dfg.edges[("B", "D")] == 1
+
+    def test_discover_petri_net_alpha(self):
+        net = synamine.discover_petri_net(_make_log(), algorithm="alpha")
+        assert isinstance(net, PetriNet)
+        assert len(net.transitions) > 0
+
+    def test_discover_petri_net_heuristic(self):
+        net = synamine.discover_petri_net(_make_log(), algorithm="heuristic")
+        assert isinstance(net, PetriNet)
+        assert len(net.transitions) > 0
+
+    def test_discover_petri_net_default_is_alpha(self):
+        net_default = synamine.discover_petri_net(_make_log())
+        net_alpha = synamine.discover_petri_net(_make_log(), algorithm="alpha")
+        assert len(net_default.transitions) == len(net_alpha.transitions)
+        assert len(net_default.places) == len(net_alpha.places)
+
+    def test_discover_process_tree(self):
+        tree = synamine.discover_process_tree(_make_log())
+        assert isinstance(tree, ProcessTree)
+        leaf_labels = {leaf.label for leaf in tree.leaves() if leaf.label}
+        assert leaf_labels == {"A", "B", "C", "D"}
+
+    def test_discover_process_tree_noise_threshold(self):
+        tree = synamine.discover_process_tree(_make_log(), noise_threshold=0.5)
+        assert isinstance(tree, ProcessTree)
+
+    def test_convert_dfg_to_petri_net(self):
+        dfg = synamine.discover_dfg(_make_log())
+        net = synamine.convert_dfg_to_petri_net(dfg)
+        assert isinstance(net, PetriNet)
+        assert len(net.transitions) == len(dfg.activities)
+
+    def test_invalid_algorithm_raises(self):
+        with pytest.raises(ValueError, match="Unknown algorithm"):
+            synamine.discover_petri_net(_make_log(), algorithm="invalid")

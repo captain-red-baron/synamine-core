@@ -90,5 +90,71 @@ class TestEndToEnd:
             synamine.save_visualization(dfg, f.name)
             assert Path(f.name).stat().st_size > 0
 
+    def test_csv_to_petri_net_alpha(self):
+        log = synamine.read_csv(DATA_DIR / "running_example.csv")
+        net = synamine.discover_petri_net(log, algorithm="alpha")
+        assert isinstance(net, synamine.PetriNet)
+        assert len(net.transitions) > 0
+        assert net.initial_marking is not None
+        assert net.final_marking is not None
+
+    def test_csv_to_petri_net_heuristic(self):
+        log = synamine.read_csv(DATA_DIR / "running_example.csv")
+        net = synamine.discover_petri_net(log, algorithm="heuristic")
+        assert isinstance(net, synamine.PetriNet)
+        assert len(net.transitions) > 0
+
+    def test_csv_to_process_tree(self):
+        log = synamine.read_csv(DATA_DIR / "running_example.csv")
+        tree = synamine.discover_process_tree(log)
+        assert isinstance(tree, synamine.ProcessTree)
+        leaf_labels = {leaf.label for leaf in tree.leaves() if leaf.label}
+        assert len(leaf_labels) > 0
+
+    def test_xes_to_petri_net(self):
+        log = synamine.read_xes(DATA_DIR / "running_example.xes")
+        net = synamine.discover_petri_net(log, algorithm="alpha")
+        assert isinstance(net, synamine.PetriNet)
+        assert len(net.transitions) > 0
+
+    def test_xes_to_process_tree(self):
+        log = synamine.read_xes(DATA_DIR / "running_example.xes")
+        tree = synamine.discover_process_tree(log)
+        assert isinstance(tree, synamine.ProcessTree)
+        leaf_labels = {leaf.label for leaf in tree.leaves() if leaf.label}
+        assert len(leaf_labels) > 0
+
+    def test_dfg_to_petri_net_conversion(self):
+        log = synamine.read_csv(DATA_DIR / "running_example.csv")
+        dfg = synamine.discover_dfg(log)
+        net = synamine.convert_dfg_to_petri_net(dfg)
+        assert isinstance(net, synamine.PetriNet)
+        assert len(net.transitions) == len(dfg.activities)
+
+    def test_filter_then_discover_petri_net(self):
+        log = synamine.read_csv(DATA_DIR / "running_example.csv")
+        start_acts = synamine.get_start_activities(log)
+        first_activity = next(iter(start_acts.keys()))
+        filtered = synamine.filter_by_activity(log, activities=[first_activity])
+        net = synamine.discover_petri_net(filtered)
+        assert len(net.transitions) > 0
+
+    def test_filter_then_discover_process_tree(self):
+        log = synamine.read_csv(DATA_DIR / "running_example.csv")
+        filtered = synamine.filter_by_variant(log, top_k=3)
+        tree = synamine.discover_process_tree(filtered)
+        assert isinstance(tree, synamine.ProcessTree)
+
+    def test_all_algorithms_same_activities(self):
+        log = synamine.read_csv(DATA_DIR / "running_example.csv")
+        net_alpha = synamine.discover_petri_net(log, algorithm="alpha")
+        net_heuristic = synamine.discover_petri_net(log, algorithm="heuristic")
+        tree = synamine.discover_process_tree(log)
+        alpha_acts = {t.label for t in net_alpha.transitions if t.label}
+        heuristic_acts = {t.label for t in net_heuristic.transitions if t.label}
+        tree_acts = {leaf.label for leaf in tree.leaves() if leaf.label}
+        assert alpha_acts == heuristic_acts
+        assert alpha_acts == tree_acts
+
     def test_version_accessible(self):
         assert synamine.__version__ == "0.1.0"
